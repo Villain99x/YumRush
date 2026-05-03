@@ -1,0 +1,14 @@
+# Dev MySQL — matches default credentials in application.yml (password: yumrush).
+# From this folder: docker compose up -d
+# Stop your host MySQL first if port 3306 is already in use, or change the left-hand port below.
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: yumrush-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: yumrush
+      MYSQL_DATABASE: yumrush
+    ports:
+      - "3306:3306"
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci

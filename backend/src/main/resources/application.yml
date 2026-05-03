@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: yumrush-api
+  # No MySQL? Run with: --spring.profiles.active=dev (see application-dev.yml + H2 on classpath).
+  # Optional file for machine-specific DB password (copy from application-local.yml.example).
+  config:
+    import: optional:classpath:application-local.yml
+  datasource:
+    # Option A (Docker): default password yumrush matches docker-compose.yml.
+    # Option B (your MySQL): set password in application-local.yml or SPRING_DATASOURCE_PASSWORD.
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/yumrush?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:00000}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+
+server:
+  # Default 8080. Override: SERVER_PORT=8080
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+
+# JWT: override in production via environment variables
+yumrush:
+  cors:
+    # Comma-separated browser origins allowed to call the API (JWT in Authorization header).
+    allowed-origins: ${YUMRUSH_CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000}
+  jwt:
+    secret: ${JWT_SECRET:YumRushDevSecretKeyMustBeAtLeast256BitsLongForHS256AlgorithmSecurityPleaseChangeInProduction}
+    expiration-ms: 86400000
+
+logging:
+  charset:
+    console: UTF-8
+  level:
+    root: INFO
+    com.yumrush: DEBUG
+    org.springframework.security: INFO
